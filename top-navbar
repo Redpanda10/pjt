@@ -1,0 +1,72 @@
+export default function App() {
+  const [login, setLogin] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    setLogin(!!token);
+  }, []);
+
+  const handleLogin = () => {
+    localStorage.setItem('token', "jwt-token");
+    setLogin(true);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    setLogin(false);
+  };
+
+  return (
+    <BrowserRouter>
+      <TopBar 
+        login={login} 
+        onLogin={handleLogin} 
+        onLogout={handleLogout} 
+        onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} 
+      />
+      <div className="app-body">
+        <SideBar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+        <main className="content">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/Profile" element={<Profile />} />
+            <Route path="/Explore" element={<Explore />} />
+            <Route path="/Events" element={<Events />} />
+            <Route path="/Teams" element={<Teams />} />
+            <Route path="/LeaderBoards" element={<LeaderBoards />} />
+            <Route path="/DashBoard" element={<DashBoard />} />
+          </Routes>
+        </main>
+      </div>
+    </BrowserRouter>
+  );
+}
+
+
+const TopBar = ({ login, onLogin, onLogout, onToggleSidebar }) => {
+  return (
+    <nav className="main-nav">
+      <div className="logo">
+        <FaTrophy size={30}/>
+        <h1>CampusArena</h1>
+      </div>
+      <button className="menu-toggle" onClick={onToggleSidebar}>
+        <FaBars />
+      </button>
+      <ul className="nav-links">
+        <li><Link to="/Explore"><FaUsers style={{marginRight: 5}} />Explore</Link></li>
+        <li><Link to="/Events"><FaCalendarAlt style={{marginRight: 5}} />Events</Link></li>
+        <li><Link to="/Teams"><FaUsers style={{marginRight: 5}} />Teams</Link></li>
+        <li><Link to="/LeaderBoards"><FaClipboard style={{marginRight: 5}} />Leaderboards</Link></li>
+        <li className='auth-b'>
+          {login ? (
+            <button className="auth-btn" onClick={onLogout}><FaUser style={{marginRight: 5}} />Logout</button>
+          ) : (
+            <button className="auth-btn" onClick={onLogin}><FaUser style={{marginRight: 5}} />Sign In</button>
+          )}
+        </li>
+      </ul>
+    </nav>
+  );
+};
